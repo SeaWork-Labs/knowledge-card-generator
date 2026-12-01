@@ -1,0 +1,189 @@
+<!--
+  ============================================================================
+  知识卡片 HTML 模板（深色玻璃拟态 + 渐变风格 · 微信公众号/朋友圈分享长图）
+  ----------------------------------------------------------------------------
+  使用方法：复制本文件为新文件（如 知识卡片_你的主题.html），替换下方
+  <body> 中的文案与模块即可。设计系统见 SKILL.md。
+
+  主要替换点：
+    1. .kicker 文字            → 栏目标签，如「AI 时代 · 商业洞察」
+    2. <h1> 主标题             → 卡片大标题（渐变文字）
+    3. <p class="sub"> 副标题  → 一句话副标题
+    4. 各 .sec-title           → 模块序号 + 模块标题
+    5. 各模块内容块            → 引言 / 双栏 / 转折 / 金句 / 三场景 / 价值迁移 / 结论
+    6. .foot 落款              → 品牌名（默认「王广辉的AI领导力工坊」）+ 元信息
+
+  渲染：node scripts/render_card.mjs 本文件
+  注意：CSS 全部内联，不依赖外部资源，可直接离线渲染。
+  ============================================================================
+-->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知识卡片模板</title>
+<style>
+  :root{
+    --bg1:#0a0e24; --bg2:#141a3f;
+    --ink:#eef1fb; --ink-2:#aab2d4; --ink-3:#7c85ad;
+    --line:rgba(255,255,255,.08); --glass:rgba(255,255,255,.045);
+    --cyan:#2dd4bf; --blue:#5b9dff; --gold:#f6c453; --rose:#ff7a8a; --violet:#a78bfa;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:#05060f}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;display:flex;justify-content:center;padding:48px 0}
+  .card{
+    width:1080px;
+    background:
+      radial-gradient(1200px 600px at 12% -8%, rgba(91,157,255,.20), transparent 60%),
+      radial-gradient(900px 520px at 92% 6%, rgba(45,212,191,.18), transparent 58%),
+      radial-gradient(800px 700px at 50% 118%, rgba(167,139,250,.16), transparent 60%),
+      linear-gradient(180deg,var(--bg1),var(--bg2));
+    border:1px solid var(--line);border-radius:40px;padding:72px 80px 64px;color:var(--ink);position:relative;overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.55);
+  }
+  .card::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.04),transparent 30%);pointer-events:none}
+  .kicker{display:inline-flex;align-items:center;gap:10px;font-size:22px;letter-spacing:2px;color:var(--cyan);font-weight:600;padding:10px 22px;border:1px solid rgba(45,212,191,.35);border-radius:999px;background:rgba(45,212,191,.07)}
+  .kicker .dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+  h1{margin-top:34px;font-size:90px;line-height:1.06;font-weight:800;letter-spacing:1px;background:linear-gradient(100deg,#ffffff 10%,#9fd3ff 45%,#7af0dd 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{margin-top:22px;font-size:30px;color:var(--ink-2);line-height:1.6;font-weight:500}
+  .rule{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:48px 0}
+  .lead{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:26px;padding:38px 40px 38px 46px;font-size:33px;line-height:1.75;color:var(--ink)}
+  .lead::before{content:"";position:absolute;left:0;top:30px;bottom:30px;width:6px;border-radius:6px;background:linear-gradient(180deg,var(--blue),var(--cyan));box-shadow:0 0 22px rgba(91,157,255,.6)}
+  .lead b{color:#fff;font-weight:700} .lead .hl{color:var(--gold);font-weight:700}
+  .sec-title{display:flex;align-items:baseline;gap:16px;margin:8px 0 30px;font-size:30px;font-weight:700;color:#fff}
+  .sec-title .num{font-size:24px;color:var(--bg1);font-weight:800;background:linear-gradient(120deg,var(--gold),#ffd97a);width:46px;height:46px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .panel{background:var(--glass);border:1px solid var(--line);border-radius:24px;padding:32px 30px}
+  .panel h3{font-size:27px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:12px}
+  .panel p{font-size:24px;line-height:1.6;color:var(--ink-2)}
+  .panel.good h3{color:var(--cyan)} .panel.bad h3{color:var(--rose)}
+  .panel .badge{font-size:19px;padding:5px 14px;border-radius:999px;margin-left:auto;font-weight:600}
+  .panel.good .badge{color:var(--cyan);border:1px solid rgba(45,212,191,.4);background:rgba(45,212,191,.08)}
+  .panel.bad .badge{color:var(--rose);border:1px solid rgba(255,122,138,.4);background:rgba(255,122,138,.08)}
+  .turn{display:flex;align-items:stretch;gap:0;margin-top:6px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:26px;padding:34px 30px}
+  .turn .step{flex:1;text-align:center;padding:6px 16px}
+  .turn .step .t{font-size:26px;font-weight:700;color:#fff;margin-bottom:10px}
+  .turn .step .d{font-size:22px;color:var(--ink-2);line-height:1.55}
+  .turn .arrow{display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:40px;font-weight:800;padding:0 6px}
+  .quote{margin:6px 0;background:linear-gradient(120deg,rgba(91,157,255,.16),rgba(45,212,191,.14));border:1px solid rgba(120,180,255,.3);border-radius:30px;padding:50px 48px;text-align:center;position:relative}
+  .quote .mark{font-size:70px;color:rgba(255,255,255,.25);line-height:.6;font-family:Georgia,serif}
+  .quote .big{font-size:46px;line-height:1.6;font-weight:800;margin-top:8px;background:linear-gradient(100deg,#fff,#cfe6ff 60%,#9af0e2);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .quote .big em{font-style:normal;color:var(--gold);-webkit-text-fill-color:var(--gold)}
+  .scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .scene{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:26px 24px}
+  .scene .who{font-size:24px;font-weight:700;color:#fff;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+  .scene .who .av{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:22px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+  .scene .row{padding:11px 0}
+  .scene .row .lab{font-size:18px;color:var(--ink-3);margin-bottom:3px}
+  .scene .row .val{font-size:22px;font-weight:600;line-height:1.45}
+  .scene .row.old .val{color:var(--rose)} .scene .row.new .val{color:var(--cyan)}
+  .scene .arrow{color:var(--ink-3);text-align:center;font-size:18px;margin:2px 0}
+  .rise{background:linear-gradient(180deg,rgba(45,212,191,.12),rgba(45,212,191,.03));border:1px solid var(--line);border-radius:26px;padding:34px 32px}
+  .rise .head{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+  .rise .head .ar{font-size:36px;font-weight:800;color:var(--cyan)}
+  .rise .head .tt{font-size:27px;font-weight:700;color:var(--cyan)}
+  .rise .head .en{font-size:19px;color:var(--ink-3)}
+  .rise ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px 26px}
+  .rise li{font-size:24px;line-height:1.45;color:var(--ink);padding:10px 0 10px 30px;position:relative}
+  .rise li::before{content:"";position:absolute;left:0;top:18px;width:10px;height:10px;border-radius:3px;background:var(--cyan)}
+  .rise li b{color:#fff;font-weight:700}
+  .note{margin-top:30px;font-size:23px;line-height:1.7;color:var(--ink-2);background:rgba(255,255,255,.03);border-left:4px solid var(--violet);border-radius:0 18px 18px 0;padding:24px 30px}
+  .note b{color:#fff}
+  .foot{margin-top:46px;display:flex;align-items:center;justify-content:space-between;padding-top:30px;border-top:1px solid var(--line)}
+  .foot .brand{font-size:26px;font-weight:800;color:#fff}
+  .foot .brand span{background:linear-gradient(100deg,var(--cyan),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .foot .meta{font-size:20px;color:var(--ink-3);text-align:right;line-height:1.5}
+</style>
+</head>
+<body>
+  <!-- ============ 替换点：头部（kicker / 主标题 / 副标题） ============ -->
+  <div class="card">
+    <span class="kicker"><span class="dot"></span>AI 时代 · 商业洞察</span>
+    <h1>AI 重构商业价值</h1>
+    <p class="sub">优秀可被复制，"平庸"就失去了经济理由。</p>
+
+    <div class="rule"></div>
+
+    <!-- ============ 替换点：引言 lead ============ -->
+    <div class="lead">
+      过去，<span class="hl">优秀是稀缺品</span>。企业愿为优秀付溢价，而<b>平庸</b>靠信息差、低价和就近，始终有口饭吃。
+    </div>
+
+    <!-- ============ 替换点：模块 01 双栏对比 ============ -->
+    <div class="sec-title"><span class="num">01</span>旧逻辑 · 稀缺即溢价</div>
+    <div class="duo">
+      <div class="panel good">
+        <h3>优秀 <span class="badge">稀缺</span></h3>
+        <p>昂贵、难以获得，必须付溢价才能买到的质量。</p>
+      </div>
+      <div class="panel bad">
+        <h3>平庸 <span class="badge">有空间</span></h3>
+        <p>靠信息差、关系、低价、就近，长期有生存缝隙。</p>
+      </div>
+    </div>
+
+    <!-- ============ 替换点：模块 02 转折 ============ -->
+    <div class="sec-title"><span class="num">02</span>转折 · 复制成本归零</div>
+    <div class="turn">
+      <div class="step"><div class="t">过去</div><div class="d">只有专家<br>才能稳定产出的质量</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="t">现在</div><div class="d">一个普通人 + AI<br>即可批量复制"优秀"</div></div>
+    </div>
+    <p class="sub" style="margin-top:24px;text-align:center;color:var(--ink-2)">生成式 AI，把"优秀"的复制成本压到了<b style="color:#fff">接近于零</b>。</p>
+
+    <!-- ============ 替换点：模块 03 核心金句 ============ -->
+    <div class="sec-title"><span class="num">03</span>一句话，看清冲击</div>
+    <div class="quote">
+      <div class="mark">"</div>
+      <div class="big">当<em>「优秀」</em>可以被复制，<br><em>「平庸」</em>就失去了存在的经济理由。</div>
+    </div>
+
+    <!-- ============ 替换点：模块 04 三场景 ============ -->
+    <div class="sec-title"><span class="num">04</span>三个被挤出的场景</div>
+    <div class="scenes">
+      <div class="scene">
+        <div class="who"><span class="av">✍️</span>内容创作</div>
+        <div class="row old"><div class="lab">旧 · 平庸有市场</div><div class="val">套话文案、拼凑稿</div></div>
+        <div class="arrow">↓</div>
+        <div class="row new"><div class="lab">新 · 优秀免费</div><div class="val">AI 优质稿随手可得</div></div>
+      </div>
+      <div class="scene">
+        <div class="who"><span class="av">🎨</span>视觉设计</div>
+        <div class="row old"><div class="lab">旧 · 平庸有市场</div><div class="val">粗糙排版、凑合图</div></div>
+        <div class="arrow">↓</div>
+        <div class="row new"><div class="lab">新 · 优秀免费</div><div class="val">AI 设计一键出图</div></div>
+      </div>
+      <div class="scene">
+        <div class="who"><span class="av">📈</span>分析咨询</div>
+        <div class="row old"><div class="lab">旧 · 平庸有市场</div><div class="val">拼凑报告、模板套用</div></div>
+        <div class="arrow">↓</div>
+        <div class="row new"><div class="lab">新 · 优秀免费</div><div class="val">AI 结构化分析秒出</div></div>
+      </div>
+    </div>
+
+    <!-- ============ 替换点：模块 05 价值迁移 ============ -->
+    <div class="sec-title"><span class="num">05</span>价值迁移 · 什么在升值</div>
+    <div class="rise">
+      <div class="head"><span class="ar">▲</span><div><div class="tt">正在升值的能力</div><div class="en">APPRECIATING</div></div></div>
+      <ul>
+        <li><b>定义"优秀"</b>的标准（品味 / 审美）</li>
+        <li><b>判断与选择</b>：在海量优秀里挑哪份</li>
+        <li><b>编排整合</b>：把优秀拼成完整方案</li>
+        <li><b>提出真问题</b>：决定 AI 该解决什么</li>
+      </ul>
+    </div>
+
+    <!-- ============ 替换点：结论 note ============ -->
+    <div class="note">
+      不是"<b>优秀不再重要</b>"，而是"<b>仅仅优秀</b>"不再构成壁垒。真正的稀缺，正从<b>执行层</b>，转移到<b>定义与决策层</b>。
+    </div>
+
+    <!-- ============ 替换点：落款 foot ============ -->
+    <div class="foot">
+      <div class="brand">王广辉的<span>AI领导力工坊</span></div>
+      <div class="meta">知识卡片 · 欢迎转发分享<br>AI领导力 · 认知即资产</div>
+    </div>
+  </div>
+</body>
+</html>
